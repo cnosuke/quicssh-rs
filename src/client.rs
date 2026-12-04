@@ -374,7 +374,8 @@ fn make_client_endpoint(
 }
 
 pub fn run(options: Opt) -> Result<(), Box<dyn Error>> {
-    let rt = tokio::runtime::Builder::new_multi_thread()
+    // A ProxyCommand relays one stream; extra worker threads only cost memory and wakeups.
+    let rt = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()?;
     let result = rt.block_on(run_async(options));
@@ -482,7 +483,7 @@ where
     F: Future<Output = ()>,
 {
     let recv_thread = async move {
-        let mut buf = [0u8; 2048];
+        let mut buf = [0u8; crate::RELAY_BUF_SIZE];
 
         loop {
             match recv.read(&mut buf).await {
@@ -518,7 +519,7 @@ where
     };
 
     let write_thread = async move {
-        let mut buf = [0u8; 2048];
+        let mut buf = [0u8; crate::RELAY_BUF_SIZE];
 
         loop {
             match stdin.read(&mut buf).await {

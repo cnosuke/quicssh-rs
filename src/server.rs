@@ -817,7 +817,7 @@ async fn handle_connection_with_timeouts(
     let quic_to_ssh_limiter = Arc::clone(&relay_log_limiter);
 
     let ssh_to_quic = async move {
-        let mut buf = [0; 2048];
+        let mut buf = [0; crate::RELAY_BUF_SIZE];
         loop {
             match ssh_recv.read(&mut buf).await {
                 Ok(0) => {
@@ -857,7 +857,7 @@ async fn handle_connection_with_timeouts(
     };
 
     let quic_to_ssh = async move {
-        let mut buf = [0; 2048];
+        let mut buf = [0; crate::RELAY_BUF_SIZE];
         loop {
             match quinn_recv.read(&mut buf).await {
                 Ok(None) | Ok(Some(0)) => {

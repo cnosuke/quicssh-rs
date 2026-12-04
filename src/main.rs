@@ -1,6 +1,9 @@
 mod client;
 mod server;
 
+// Large enough to cut per-chunk syscalls and stdout flushes in bulk transfers.
+const RELAY_BUF_SIZE: usize = 16 * 1024;
+
 use log4rs::append::console::{ConsoleAppender, Target};
 use log4rs::append::file::FileAppender;
 use log4rs::config::{Appender, Config, Root};
